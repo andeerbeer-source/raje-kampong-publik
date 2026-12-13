@@ -14,11 +14,12 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 21
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
+          cache: 'gradle'
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -31,6 +32,14 @@ jobs:
           if [ ! -d "android" ]; then
             flutter create --platforms=android --org id.go.beltim.dprd --project-name raje_kampong_publik .
           fi
+
+      - name: Tambahkan Permission Internet, Lokasi & Kamera ke AndroidManifest
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          # Ubah label aplikasi
+          sed -i 's/android:label="[^"]*"/android:label="Si Raje Kampong"/g' $MANIFEST
+          # Suntikkan izin Internet, Lokasi, dan Kamera sebelum tag <application
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.CAMERA"/>\n    <application|' $MANIFEST
 
       - name: Install Dependencies
         run: flutter pub get
